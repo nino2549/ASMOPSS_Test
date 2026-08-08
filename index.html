@@ -42,6 +42,45 @@ button:hover,.navbtn:hover{border-color:#b9c6ff;transform:translateY(-1px)}
 .quiz .qcard:after{content:"แตะเพื่อดูเฉลย";display:block;color:var(--brand);font-weight:800;margin-top:6px}
 .quiz .qcard.open:after{content:"แตะเพื่อซ่อนเฉลย"}
 @media(max-width:720px){.hero-grid{grid-template-columns:1fr}.illus{display:none}.summary{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}.keygrid{grid-template-columns:repeat(5,1fr)}.answer{margin-left:0}}
+
+/* ===== Interactive practice mode ===== */
+.practice-app{display:none;margin:18px 0 36px}
+.practice-mode .practice-app{display:block}
+.practice-mode .summary,.practice-mode .answer-key,.practice-mode .section-title,.practice-mode .qcard,.practice-mode .note{display:none!important}
+.practice-panel{background:white;border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 8px 28px rgba(20,32,51,.07)}
+.practice-top{display:grid;grid-template-columns:1.4fr .6fr;gap:12px;align-items:stretch}
+.scoreboard{background:#101828;color:white;border-radius:18px;padding:16px}
+.score-big{font-size:38px;font-weight:900;line-height:1}
+.score-parts{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:12px;font-size:13px}
+.score-parts span{background:#1f2a44;border-radius:10px;padding:8px}
+.progressbox{background:#f6f8ff;border:1px solid #dde5ff;border-radius:18px;padding:16px}
+.progressbar{height:12px;background:#e7ebf3;border-radius:999px;overflow:hidden;margin:10px 0}
+.progressfill{height:100%;width:0;background:linear-gradient(90deg,#2457d6,#7b61ff);transition:.25s}
+.practice-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0}
+.ptab{border:1px solid var(--line);background:white;border-radius:999px;padding:8px 12px;font-weight:800;cursor:pointer}
+.ptab.active{background:#2457d6;color:white;border-color:#2457d6}
+.passage{background:#fff9ec;border:1px solid #f0d79e;border-radius:18px;padding:18px;margin:16px 0;font-family:Georgia,"Times New Roman",serif;font-size:17px;line-height:1.75;white-space:pre-line}
+.quizcard{background:white;border:1px solid var(--line);border-radius:20px;padding:18px;margin:14px 0}
+.quizmeta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.points{margin-left:auto;background:#fff4df;color:#8b5b00;border-radius:999px;padding:5px 9px;font-weight:800;font-size:12px}
+.qstem{white-space:pre-line;font-size:17px;font-weight:700;margin:10px 0 12px}
+.options{display:grid;gap:8px}
+.opt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;border:1px solid #dce2ee;background:#fff;border-radius:14px;padding:12px;cursor:pointer;font:inherit;color:inherit}
+.opt:hover{border-color:#9fb1ff;background:#f8faff}
+.opt.selected{border:2px solid #2457d6;background:#eef3ff}
+.opt.correct{border:2px solid #14804a;background:#eaf7ef}
+.opt.wrong{border:2px solid #c83434;background:#fff0f0}
+.letter{width:28px;height:28px;flex:0 0 28px;border-radius:50%;background:#edf1f7;display:grid;place-items:center;font-weight:900}
+.checkbtn{margin-top:12px;border:0;background:#2457d6;color:white;border-radius:12px;padding:10px 15px;font-weight:900;cursor:pointer}
+.checkbtn:disabled{opacity:.45;cursor:not-allowed}
+.feedback{display:none;margin-top:12px;border-radius:14px;padding:12px}
+.feedback.show{display:block}
+.feedback.good{background:#eaf7ef;color:#11663d}
+.feedback.bad{background:#fff1f1;color:#9c2f2f}
+.practice-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.practice-actions button{border-radius:12px}
+@media(max-width:720px){.practice-top{grid-template-columns:1fr}.score-parts{grid-template-columns:1fr 1fr}.passage{font-size:16px;padding:14px}}
+
 </style>
 </head>
 <body>
@@ -73,6 +112,43 @@ button:hover,.navbtn:hover{border-color:#b9c6ff;transform:translateY(-1px)}
     <button onclick="filterCat('Restatement')">🔁 11–15</button>
     <button onclick="filterCat('Reading')">📚 16–30</button>
     <button id="quizBtn" onclick="toggleQuiz()">🎮 โหมดทบทวน</button>
+  </div>
+</div>
+
+
+<div id="practiceApp" class="practice-app">
+  <div class="practice-panel">
+    <div class="practice-top">
+      <div class="scoreboard">
+        <div style="opacity:.85;font-weight:800">คะแนนสะสม</div>
+        <div class="score-big"><span id="scoreNow">0</span><span style="font-size:20px"> / 100</span></div>
+        <div class="score-parts">
+          <span>💬 Dialogue <b id="sDialogue">0/15</b></span>
+          <span>🧩 Cloze <b id="sCloze">0/15</b></span>
+          <span>🔁 Restatement <b id="sRestatement">0/25</b></span>
+          <span>📚 Reading <b id="sReading">0/45</b></span>
+        </div>
+      </div>
+      <div class="progressbox">
+        <b>ความคืบหน้า <span id="doneCount">0</span>/30 ข้อ</b>
+        <div class="progressbar"><div id="progressFill" class="progressfill"></div></div>
+        <div style="font-size:13px;color:var(--muted)">เลือก A–D แล้วกด “ตรวจคำตอบ” ระบบจะคิดคะแนนตามโครงสร้างข้อสอบจริง</div>
+      </div>
+    </div>
+
+    <div class="practice-tabs">
+      <button class="ptab active" data-part="All">ทั้งหมด 1–30</button>
+      <button class="ptab" data-part="Dialogue">💬 Dialogue 1–5</button>
+      <button class="ptab" data-part="Cloze">🧩 Cloze 6–10</button>
+      <button class="ptab" data-part="Restatement">🔁 Restatement 11–15</button>
+      <button class="ptab" data-part="Reading">📚 Reading 16–30</button>
+    </div>
+
+    <div id="practiceQuestions"></div>
+    <div class="practice-actions">
+      <button onclick="resetPractice()">🔄 เริ่มทำใหม่</button>
+      <button onclick="scrollToTopPractice()">⬆️ กลับด้านบนแบบฝึก</button>
+    </div>
   </div>
 </div>
 
@@ -525,23 +601,141 @@ button:hover,.navbtn:hover{border-color:#b9c6ff;transform:translateY(-1px)}
 <p class="note">หมายเหตุ: เว็บไซต์นี้จัดทำเป็นสรุปเพื่อการทบทวน โดยยึดเฉลยทางการของ ASMOPSS English Secondary Grades 7–9 (Academic Year 2025) เป็นหลัก ภาพประกอบเป็นกราฟิกเพื่อช่วยจำ ไม่ใช่ภาพจากข้อสอบต้นฉบับ</p>
 </div>
 
+
 <script>
+const quizData = [{"n": 1, "part": "Dialogue", "stem": "Mark: Hey, Mary, you’ve got some nice things here.
+Mary: _____________________________
+Mark: Right. It’s a great idea to use things again but where do you get your ideas?
+Mary: Oh, I find things in books and magazines.", "options": ["I sometimes get ideas from the internet.", "Yes, they’re my favorite belongings, but none of them is expensive.", "Thanks. I made a lot of them. I like to recycle things. It’s good for the environment.", "Yeah, the other things are easy too. The notice board is just some cardboard from a big box and some paint."], "answer": "C", "why": "คำว่า “use things again” เชื่อมตรงกับ “recycle things” จึงเป็น C", "passage": null}, {"n": 2, "part": "Dialogue", "stem": "Jackson: Have you been to the exhibition of Picasso paintings?
+Robin: Yes, last Saturday.
+John: What did you think of it?
+Robin: _____________________________", "options": ["By the way, did you say it was open till 5 o’clock?", "Some of my friends are not interested in paintings.", "Really! I really must find time to see it.", "Fascinating! I only wish I could have understood something of it."], "answer": "D", "why": "What did you think of it? ถามความคิดเห็น จึงต้องตอบด้วยความรู้สึก/ความเห็น เช่น Fascinating!", "passage": null}, {"n": 3, "part": "Dialogue", "stem": "Daniel: You’ve lost quite a bit of weight since I last saw you.
+John: Yes, I have. Thanks to my diet, I feel much better.
+Daniel: _____________________________
+John: I know. As soon as the new center opens, I’ll enroll in for a weekly fitness program.", "options": ["Who is your doctor? Can I have his phone number?", "Do you know that the latest diets are very useful?", "But you have to do some exercise as well if you want to retain your weight.", "Did you obey all of the restrictions in your diet?"], "answer": "C", "why": "คำตอบของ John พูดถึง fitness program จึงต้องมีเรื่อง exercise มาก่อน", "passage": null}, {"n": 4, "part": "Dialogue", "stem": "Alison: _____________________________
+George: Not yet, but I hope to soon.
+Alison: Shall we do it together?
+George: Why not? If you’re free at the weekend.", "options": ["Did you see the fight in the street last night?", "Have you seen that film that everyone’s talking about?", "You didn’t fail in English yet again, did you?", "Have you ever been beaten by somebody?"], "answer": "B", "why": "Not yet เข้ากับ Have you seen...? และประโยคถัดไปชวนไปดูด้วยกัน", "passage": null}, {"n": 5, "part": "Dialogue", "stem": "Jack: Is Simon coming to the picnic with us tomorrow?
+Carrie: _____________________________
+Jack: Don’t bother. On my way home, I can pay a visit.
+Carrie: That’s great.", "options": ["We should add some extra things in case he comes.", "He has to come because his girlfriend will be there", "I don’t know. I'd rather he didn’t.", "I don’t think so, but let’s call him to be sure."], "answer": "D", "why": "Carrie เสนอให้โทรถาม Simon แล้ว Jack จึงตอบ Don’t bother และจะไปหาเอง", "passage": null}, {"n": 6, "part": "Cloze", "stem": "Choose the best answer for blank (6).", "options": ["to be dying", "that they died", "having died", "to have died"], "answer": "D", "why": "be believed to have + V3 ใช้เมื่อเชื่อว่าเหตุการณ์เกิดขึ้นไปแล้ว", "passage": "cloze"}, {"n": 7, "part": "Cloze", "stem": "Choose the best answer for blank (7).", "options": ["killed", "killing", "having been killed", "were killed"], "answer": "D", "why": "ผู้คนเป็นฝ่ายถูกฆ่า จึงใช้ Passive Voice: were killed", "passage": "cloze"}, {"n": 8, "part": "Cloze", "stem": "Choose the best answer for blank (8).", "options": ["Of", "From", "Over", "About"], "answer": "A", "why": "Of all... = ในบรรดาทั้งหมด", "passage": "cloze"}, {"n": 9, "part": "Cloze", "stem": "Choose the best answer for blank (9).", "options": ["because of", "similar to", "as to", "due to"], "answer": "D", "why": "โครงสร้าง be due to + noun", "passage": "cloze"}, {"n": 10, "part": "Cloze", "stem": "Choose the best answer for blank (10).", "options": ["such", "very", "too", "so"], "answer": "D", "why": "โครงสร้าง so + adjective + a/an + noun + that", "passage": "cloze"}, {"n": 11, "part": "Restatement", "stem": "The numerous contradictions in the witness’s statement have raised doubts about the reliability of his evidence.", "options": ["The witness’s ambiguous statement involved a number of contradictions and this led to untrustworthiness in the jury.", "The certainty of the witness’s evidence has been called into question because he often contradicts himself.", "The deceptive statement of the witness has made people doubt about the reliability of the case.", "The reason why we don’t believe the witness is that he often contradicts himself."], "answer": "B", "why": "raised doubts about reliability ≈ has been called into question", "passage": null}, {"n": 12, "part": "Restatement", "stem": "His seat belt saved him from suffering a serious injury.", "options": ["Unless he was saved, he’d have worn his seatbelt.", "But for his seatbelt, he could have been saved from a significant injury.", "Thanks to his seatbelt, he was saved from suffering a serious injury with only minor bruises.", "Had he not been wearing his seat belt, he would have been seriously injured."], "answer": "D", "why": "เป็น Third Conditional: ถ้าไม่ได้คาดเข็มขัด ก็คงบาดเจ็บหนัก", "passage": null}, {"n": 13, "part": "Restatement", "stem": "Nobody is infallible, but some are a lot more fallible than others.", "options": ["Everyone makes mistakes, but some make more mistakes than others.", "Some people have more faults than others, but it doesn’t mean that they are the wrong ones.", "Anybody is hardly faultless, but you have to know that some are less fallible.", "No single person is perfect; however, some are a lot more supreme than others."], "answer": "A", "why": "infallible = ไม่ผิดพลาดเลย จึงเท่ากับ Everyone makes mistakes", "passage": null}, {"n": 14, "part": "Restatement", "stem": "Your chances of happily growing old depend on your diet and the amount of exercise you get.", "options": ["A healthy diet is as significant for the young as doing regular exercise in order to live longer.", "You cannot anticipate a happy and long life without considering the importance of your diet and proper exercise.", "Now that you eat healthily and get a lot of exercises, you can be elevated to the level of the old who live long.", "You can expect a long and happy life provided that you eat healthily and take plenty of exercises."], "answer": "D", "why": "ข้อ D คงความหมายเรื่องชีวิตที่ยืนยาวและมีความสุขซึ่งขึ้นอยู่กับอาหารและการออกกำลัง", "passage": null}, {"n": 15, "part": "Restatement", "stem": "You should show more understanding of others’ problems instead of complaining all the time.", "options": ["Rather than complaining continuously, you should show more consideration to the problems of other people.", "I'd prefer you to be more affectionate towards others' problems instead of complaining instantaneously.", "I’m fed up with your non-stop annoyances and I think you’d better be more understanding of others’ problems.", "In order to be a more understanding person, you must stop complaining all the time."], "answer": "A", "why": "instead of ≈ rather than และ all the time ≈ continuously", "passage": null}, {"n": 16, "part": "Reading", "stem": "The passage is mainly concerned with ________________.", "options": ["the problems of many countries in the world related to the multiplying population and shortage of food as well as several solutions", "the connection between the problems of increasing population and shortage of food", "the adverse effects of the decreasing number of people in the world because of the shortage of food", "a possible way to handle with the rapid rise in the world population and inadequate food supply for the people in many countries"], "answer": "A", "why": "Main Idea ต้องครอบคลุมทั้งปัญหาประชากร/อาหารและแนวทางแก้หลายวิธี", "passage": "r16"}, {"n": 17, "part": "Reading", "stem": "We may infer from the passage that ________________.", "options": ["one of the problems in countries which cannot produce enough food for their own people is that farming methods are very simple and often inefficient", "the possible solutions to the problems of increasing population and shortage of food in the world should not be restricted to the ones mentioned in the passage", "people need to find some alternative solutions which should be much more effective than the ones they have now", "having six or seven children is more common than being the parents of one or two in our world today"], "answer": "B", "why": "ท้ายเรื่องบอกว่า “there are of course many more” จึงยังมีวิธีอื่นอีก", "passage": "r16"}, {"n": 18, "part": "Reading", "stem": "As included in the passage, mentioning the problems of the increasing world population and a shortage of food as well as several solutions, the writer tries to warn us ________________.", "options": ["because he’s too desperate for the future", "although he doesn't care about any of the problems he mentioned beforehand", "against thinking that it will be easy to solve the problems of increasing world population and a shortage of food in the world", "since he himself lives in a poor and populated country"], "answer": "C", "why": "หลักฐานตรงคือ “none of them is easy”", "passage": "r16"}, {"n": 19, "part": "Reading", "stem": "According to the passage, Niemeyer was lucky in where he worked because ________________.", "options": ["Brazil had little traditional architecture", "there were few architects around to compete with him", "he was able to receive the best training", "Brazil had a long architectural tradition"], "answer": "A", "why": "relatively unhampered by traditional forms สื่อว่าไม่ถูกจำกัดด้วยรูปแบบดั้งเดิมมาก", "passage": "r19"}, {"n": 20, "part": "Reading", "stem": "As is mentioned in the passage, Le Corbusier was ________________.", "options": ["the architect who designed Brasilia", "the best-known Brazilian architect", "the founder of South American modem architecture", "the architect who initially influenced Niemeyer"], "answer": "D", "why": "บทความบอกว่า Niemeyer was very much influenced by Le Corbusier", "passage": "r19"}, {"n": 21, "part": "Reading", "stem": "As concluded in the passage, Niemeyer ________________.", "options": ["was not appreciated in his native country", "was mainly involved in public housing projects", "worked for the Brazilian government extensively", "has greatly influenced world architecture"], "answer": "C", "why": "เขาทำโครงการรัฐหลายแห่ง เช่นกระทรวง อาคารสาธารณะ และ President’s Palace", "passage": "r19"}, {"n": 22, "part": "Reading", "stem": "The passage is mainly concerned with ________________.", "options": ["the importance of raw material in the textile industry", "FUBU which make clothes are now very famous between celebrities", "designing and selling the kind of hats that youngsters like to wear", "how a way of life developed into an international business"], "answer": "D", "why": "บทความเล่าจากเริ่มทำหมวกที่ชอบ → ขยายเป็นธุรกิจนานาชาติ", "passage": "r22"}, {"n": 23, "part": "Reading", "stem": "It's understood from the passage that ________________.", "options": ["when FUBU first started the clothing business, it was not selling children's and women's clothes", "FUBU was a family firm initiated in 1990s", "by 1995 FUBU had achieved to sell all kinds of clothing for people", "some top musical artists joined the team of FUBU after 1995"], "answer": "A", "why": "คำว่า Today ... women's and children's clothes as well บอกว่าเพิ่มภายหลัง", "passage": "r22"}, {"n": 24, "part": "Reading", "stem": "One may conclude from the passage that ________________.", "options": ["The FUBU company started in a workplace in Queens and developed into an international business", "Daymond John began clothing business by selling his own hats", "FUBU has gained a popularity which has even drawn the attention of famous singers", "FUBU entered the world market in 1995"], "answer": "C", "why": "มีศิลปินดังให้ stamp of approval จึงสะท้อนความนิยมของแบรนด์", "passage": "r22"}, {"n": 25, "part": "Reading", "stem": "It is implied in the passage that Hilaria Supa ________________.", "options": ["knows only a little Spanish", "is about to lose her position in the congress since she speaks Quechua", "is a volunteer supporter of a traditional language called Quechua which is now on the brink of extinction", "has to learn Spanish to survive in Peruvian Andes"], "answer": "C", "why": "เธอเลือกใช้ Quechua เพื่อเพิ่มความเคารพและช่วยให้ภาษาอยู่รอด", "passage": "r25"}, {"n": 26, "part": "Reading", "stem": "We can understand from the passage that in some parts of Peru ______________.", "options": ["there is no need to recognize and overcome its ethnic inequalities", "people who speak Quechua are looked down on by other people who speak Spanish", "Ms. Supa has a lot of fans that are ready to act as she wants them to do", "it is enough to know just Quechua to communicate with the people around rather than Spanish"], "answer": "D", "why": "เธอบอกว่าแทบไม่ต้องใช้ Spanish เพราะเพื่อนบ้านทุกคนพูด Quechua", "passage": "r25"}, {"n": 27, "part": "Reading", "stem": "It is clear in the passage that the main reason why Quechua, the language of the Inca Empire, has long been in slow decline is that ________________.", "options": ["it is forbidden to speak Quechua in the parliament of Peru", "the cost of hiring a translator is very high in Cusco", "the new generation among local people growing up in the cities hardly ever speak Quechua", "Quechua isn't taught in the schools in Peru"], "answer": "C", "why": "chiefly because the children of migrants to the cities rarely speak it", "passage": "r25"}, {"n": 28, "part": "Reading", "stem": "We may infer from the passage that thanks to Sudoku, ________________.", "options": ["the circulation amounts of Western newspapers increased", "the aid of the witty marketing was seen", "people learnt how to overcome the difficulties of a puzzle", "people began to work harder to improve the puzzles available on the market"], "answer": "A", "why": "Sudoku ถูกมองเป็น circulation booster จึงช่วยเพิ่มยอดเผยแพร่/ยอดจำหน่าย", "passage": "r28"}, {"n": 29, "part": "Reading", "stem": "As is stated in the passage, Sudoku’s achievement mostly results from _________.", "options": ["the sophistication and intricateness of words", "the proportion of its profits compared to its counterparts", "the desire of people who want to improve their skills while coping with it", "its lack of complexity"], "answer": "D", "why": "บทความใช้คำว่า simplicity ซึ่งเท่ากับ lack of complexity", "passage": "r28"}, {"n": 30, "part": "Reading", "stem": "As concluded in the passage, Sudoku took off because ________________.", "options": ["people finally found a suitable field to improve their skills", "most of the people know and like Sudoku", "Some clever marketing blocked the sales of other puzzles", "Western newspapers worked hard at promoting the puzzle since they saw it as a circulation booster"], "answer": "D", "why": "“Without this, it would not have taken off.” โดย this หมายถึงการโปรโมตจากหนังสือพิมพ์", "passage": "r28"}];
+const passages = {"cloze": "The first half of the 20th century was dominated by the two world wars. The wars resulted in unprecedented numbers of casualties. Eight and a half million people are believed ____(6)____ fighting in the first world war of 1914-1918. During the Second World War as many as 60 million ____(7)____ in Asia and the Pacific. ____(8)____ all the total number of casualties, half were civilians. The scale of killing was largely ____(9)____ the destructive power of weaponry. With the use of the atomic bomb at the end of the Second World War, this reached ____(10)____ terrifying a peak that the major powers tried to prevent international wars.", "r16": "Many countries in the world are faced with the appalling connected problems of increasing population and a shortage of food. It has been estimated that by the year 2010, the world’s population will have risen to about ten thousand million. It, therefore, seems that more countries could find themselves in this situation in the future. There are a number of possible solutions to the problem, but none of them is easy. Firstly, the governments in such countries could discourage people from having large families. Secondly, the people ought to bring new agricultural machinery, modernize their farming methods and develop more land so as to produce enough food to satisfy the needs of the people. Finally, countries with a food shortage should try to import some of the food they need from other countries by exporting their oil, wood, iron or whatever they have. All of these possible solutions (and there are of course many more) simplify the problem. However, they show that, if people mean to solve the problems of increasing population and food shortages, there are means of doing so.", "r19": "Oscar Niemeyer was a Brazilian architect and the greatest South American exponent of modern architecture. He was fortunate to work in a country relatively unhampered by traditional forms and wealthy enough to finance large projects. Shortly after graduating, he joined the team of designers of the new Ministry of Education and Health building in Rio de Janeiro. Le Corbusier went over to Brazil for a time in 1936 to work on the same project, and Niemeyer was very much influenced by the established master. Over the next few years, his own idiom developed rapidly: the debt to Corbusier remained but was modified increasingly by Niemeyer’s own fertile and lyrical imagination. Curved forms, curves cut by verticals or horizontals, and the expressive power of low, long and uniform facades became the hallmarks of his style. He has been associated with four great schemes in Brazil. The first of them was a group of buildings near the airport in Belo Horizonte in the early 1940s, and there he displayed that wide variety of structures that were already to be his speciality. His greatest opportunity came with the decision to found a new capital in Brazilia, and, between 1950 and 1960, Niemeyer was engaged in the design of the public buildings. One of these included the President's Palace with its elegant curving concrete forms supporting the overhang of the roof and the daring design for the cathedral.", "r22": "FUBU started in 1992 when Daymond John decided to try and make some money by designing and selling the kind of hats he wanted to wear himself but could never find. Daymond turned half of his home in Queens, New York into a factory and the other half into a living space for the 'Team!' The Team consisted of a group of neighborhood friends, all of whom are an integral part of the company. By 1995, FUBU was making shirts, rugby shirts, sweatshirts, denim, underwear, outerwear, boots and shoes with raw materials from around the world. Today FUBU make women's and children's clothes as well. The collection is also sold internationally in France, Japan, Germany and Australia. Top musical artists such as Mariah Carey and Snoop Doggy Dog have given FUBU their stamp of approval.", "r25": "Hilaria Supa wears ancestral clothing and a round hat typical of peasant women from her village near Cusco, the former Inca capital in Peru. She also speaks Quechua, the language of the Inca Empire, which is still used widely in Peruvian Andes. She claims that she has no real need for Spanish because her neighbors all speak Quechua. But that doesn’t go for other members of Peru’s Congress, to which Ms. Supa has just been elected. Along with a colleague, Ms. Supa, who speaks fluent Spanish, has insisted on speaking to the legislature in her first language. This, she says, will increase respect for Andean Indian culture and help the language to survive. It has forced Congress to hire translators. Although Quechua has long been in slow-decline, chiefly because the children of migrants to the cities rarely speak it, it is now getting a lot more attention, as a result of Ms. Supa’s struggles.", "r28": "Do you sudoku? Even if you don’t have any chance to do it, you absolutely know somebody who does. Once little-known outside Japan, this addictive brainteaser has become a staple of newspaper puzzle pages the world over. Sudoku’s dazzling success owes much to its simplicity requiring neither mathematical ability nor general knowledge and with just a sentence or two of the instructions — the puzzle is absurdly easy to learn yet hard to master. “All you need is the ability to recognize the difference between nine different symbols that don’t even have to be numeric,” explains Michael Mepham, a veteran puzzler and sudoku compiler. Some clever marketing has helped. Western newspapers were quick to identify sudoku as a circulation booster and worked hard at promoting the puzzle. “Without this,” says Mr. Mepham, “it would not have taken off.”"};
+const pointsByPart = {Dialogue:3,Cloze:3,Restatement:5,Reading:3};
+let state = {};
+let practicePart = "All";
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'})[m]);
+}
 function showAll() {
+  exitPractice();
   document.querySelectorAll('.qcard').forEach(x=>x.classList.remove('hidden'));
 }
 function filterCat(cat) {
+  exitPractice();
   document.querySelectorAll('.qcard').forEach(x=>x.classList.toggle('hidden', x.dataset.cat!==cat));
   window.scrollTo({top:350,behavior:'smooth'});
 }
 function toggleQuiz() {
-  document.body.classList.toggle('quiz');
-  const on=document.body.classList.contains('quiz');
-  document.getElementById('quizBtn').textContent=on?'📖 กลับโหมดอ่าน':'🎮 โหมดทบทวน';
-  document.querySelectorAll('.qcard').forEach(x=>x.classList.remove('open'));
+  const on = document.body.classList.toggle('practice-mode');
+  document.getElementById('quizBtn').textContent = on ? '📖 กลับโหมดอ่าน' : '🎮 โหมดทบทวน';
+  if(on) {
+    renderPractice();
+    document.getElementById('practiceApp').scrollIntoView({behavior:'smooth',block:'start'});
+  }
 }
-document.querySelectorAll('.qcard').forEach(card=>card.addEventListener('click',()=>{
-  if(document.body.classList.contains('quiz')) card.classList.toggle('open');
+function exitPractice() {
+  document.body.classList.remove('practice-mode');
+  const b=document.getElementById('quizBtn'); if(b) b.textContent='🎮 โหมดทบทวน';
+}
+function pointFor(q) { return pointsByPart[q.part] || 0; }
+
+function renderPractice() {
+  const host = document.getElementById('practiceQuestions');
+  const qs = quizData.filter(q => practicePart==="All" || q.part===practicePart);
+  let lastPass = null;
+  let html = "";
+  qs.forEach(q => {
+    if(q.passage && q.passage !== lastPass) {
+      html += `<div class="passage"><b>📖 Passage สำหรับข้อ ${q.n}${q.passage==='cloze'?'–10': passageRange(q.passage)}</b><br><br>${esc(passages[q.passage])}</div>`;
+      lastPass = q.passage;
+    }
+    const st = state[q.n] || {};
+    html += `<div class="quizcard" id="pq${q.n}">
+      <div class="quizmeta"><div class="qnum">ข้อ ${q.n}</div><div class="badge">${q.part}</div><div class="points">ข้อละ ${pointFor(q)} คะแนน</div></div>
+      <div class="qstem">${esc(q.stem)}</div>
+      <div class="options">
+        ${q.options.map((o,i)=>{
+          const L="ABCD"[i];
+          let cls="opt";
+          if(st.selected===L) cls += " selected";
+          if(st.checked && L===q.answer) cls += " correct";
+          if(st.checked && st.selected===L && L!==q.answer) cls += " wrong";
+          return `<button class="${cls}" onclick="selectOption(${q.n},'${L}')" ${st.checked?'disabled':''}><span class="letter">${L}</span><span>${esc(o)}</span></button>`;
+        }).join("")}
+      </div>
+      <button class="checkbtn" onclick="checkAnswer(${q.n})" ${!st.selected || st.checked?'disabled':''}>ตรวจคำตอบ</button>
+      <div class="feedback ${st.checked?'show '+(st.correct?'good':'bad'):''}">
+        ${st.checked ? (st.correct ? `✅ ถูกต้อง +${pointFor(q)} คะแนน` : `❌ ยังไม่ถูก เฉลยคือ <b>${q.answer}</b>`) + `<br><span>${esc(q.why)}</span>` : ''}
+      </div>
+    </div>`;
+  });
+  host.innerHTML = html;
+  updateScore();
+}
+
+function passageRange(id) {
+  return {r16:"–18",r19:"–21",r22:"–24",r25:"–27",r28:"–30"}[id] || "";
+}
+
+function selectOption(n, letter) {
+  if(state[n]?.checked) return;
+  state[n] = state[n] || {};
+  state[n].selected = letter;
+  renderPractice();
+  document.getElementById('pq'+n)?.scrollIntoView({block:'center'});
+}
+function checkAnswer(n) {
+  const q=quizData.find(x=>x.n===n);
+  if(!state[n]?.selected || state[n]?.checked) return;
+  state[n].checked=true;
+  state[n].correct=state[n].selected===q.answer;
+  renderPractice();
+  document.getElementById('pq'+n)?.scrollIntoView({block:'center'});
+}
+function updateScore() {
+  let total=0, done=0;
+  const parts={Dialogue:0,Cloze:0,Restatement:0,Reading:0};
+  quizData.forEach(q=>{
+    const st=state[q.n];
+    if(st?.checked) done++;
+    if(st?.checked && st.correct) {
+      const p=pointFor(q); total+=p; parts[q.part]+=p;
+    }
+  });
+  document.getElementById('scoreNow').textContent=total;
+  document.getElementById('doneCount').textContent=done;
+  document.getElementById('progressFill').style.width=(done/30*100)+'%';
+  document.getElementById('sDialogue').textContent=parts.Dialogue+'/15';
+  document.getElementById('sCloze').textContent=parts.Cloze+'/15';
+  document.getElementById('sRestatement').textContent=parts.Restatement+'/25';
+  document.getElementById('sReading').textContent=parts.Reading+'/45';
+}
+function resetPractice() {
+  if(confirm('เริ่มทำใหม่และล้างคะแนนทั้งหมด?')) {
+    state={}; renderPractice(); document.getElementById('practiceApp').scrollIntoView({behavior:'smooth'});
+  }
+}
+function scrollToTopPractice() {
+  document.getElementById('practiceApp').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+document.querySelectorAll('.ptab').forEach(btn=>btn.addEventListener('click',()=>{
+  practicePart=btn.dataset.part;
+  document.querySelectorAll('.ptab').forEach(b=>b.classList.toggle('active',b===btn));
+  renderPractice();
 }));
 </script>
+
 </body>
 </html>
